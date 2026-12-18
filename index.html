@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สุ่มโจทย์ภารกิจย้ายกระป๋อง</title>
+<meta name="claude:search" content="หน้าสุ่มโจทย์หุ่นยนต์ ย้ายกระป๋อง 3 ใบ: สุ่มจุดเริ่ม จุดตั้งกระป๋องบนแผ่นวางวัตถุ จุดวาง และจุดสิ้นสุด พร้อมสุ่มลายแผ่นแบบมีแท่นสูงหรือติดพื้น แสดงเป็นรายการตัวใหญ่และผังจุดในสนาม มีเลขโจทย์ คัดลอกข้อความ และประวัติโจทย์ คล้ายเครื่องสุ่มโจทย์แข่งขันหุ่นยนต์">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1410);--ink:light-dark(#0f1a13,#eef4ef);--mute:light-dark(#56645a,#a3b3a7);
+  --green:#1f5a34;--green2:light-dark(#e6f1e9,#16261b);--can:#d9382b;--drop:#f2b705;--line:light-dark(#d5ddd7,#2a3a2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Prompt,"Leelawadee UI",Tahoma,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:22px 16px 26px}
+header div,main{max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700}
+header p{margin:0;opacity:.85}
+main{padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px}
+#steps{list-style:none;margin:0;padding:0;font-size:clamp(20px,3.2vw,30px);font-weight:600;line-height:1.35}
+#steps li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+#steps li:last-child{border:0}
+.n{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;border-radius:50%;color:#fff;font-weight:700;padding:0 .2em}
+.s{background:#2f6fd6}.c{background:var(--can)}.d{background:var(--drop);color:#111}.e{background:#444}
+.tag{font-size:15px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--green2);color:var(--ink)}
+.tag.hi{background:var(--green);color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 0}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--can);border-color:var(--can);color:#fff;font-size:20px;padding:0 28px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--drop);outline-offset:2px}
+#code{color:var(--mute)}
+#map{display:grid;gap:8px;margin-top:14px;max-width:460px}
+.pt{aspect-ratio:1;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;position:relative;font-weight:700;color:var(--mute);font-size:20px}
+.pt.on{border-style:solid;color:var(--ink)}
+.pt.plate{background:var(--green);color:#fff;border-color:var(--green)}
+.pt.dropz{background:light-dark(#fff6d6,#3a3210);border-color:var(--drop)}
+.pt.start{border-color:#2f6fd6;background:light-dark(#e3ecfb,#14223a)}
+.pt.x{opacity:.35;text-decoration:line-through}
+.pt small{position:absolute;bottom:4px;left:0;right:0;font-size:13px;font-weight:600;line-height:1.1}
+.pt .can{position:absolute;top:6px;right:6px;width:18px;height:22px;border-radius:4px;background:var(--can)}
+h2{font-size:20px;margin:0 0 10px}
+label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#err{color:var(--can);font-weight:600;min-height:1.5em;margin:8px 0 0}
+#hist{list-style:none;padding:0;margin:0;font-size:15px}
+#hist li{padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.rule{font-size:15px;color:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:10px}
+@media print{header,.bar,#settings,#histbox{display:none}main{display:block}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>สุ่มโจทย์ภารกิจย้ายกระป๋อง</h1>
+<p>สุ่มจุดเริ่ม · ที่ตั้งกระป๋อง 3 จุด (พร้อมลายแผ่นวางวัตถุ) · จุดวาง · จุดสิ้นสุด</p>
+</div></header>
+<main>
+<section>
+  <div class="card">
+    <ol id="steps"></ol>
+    <div class="bar">
+      <button class="go" id="roll">🎲 สุ่มโจทย์ใหม่</button>
+      <button id="copy">คัดลอกโจทย์</button>
+      <span id="code"></span>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h2>ผังจุดในสนาม</h2>
+    <div id="map"></div>
+    <div class="legend"><span>🟦 จุดเริ่ม</span><span>🟩 แผ่นวางวัตถุ (มีกระป๋อง)</span><span>🟨 จุดวางกระป๋อง</span><span>จุดขีดฆ่า = ไม่ใช้</span></div>
+  </div>
+</section>
+<aside>
+  <div class="card" id="settings">
+    <h2>ตั้งค่า</h2>
+    <div class="grid">
+      <label>จำนวนจุดในสนาม<input id="n" type="number" min="4" max="40" value="9"></label>
+      <label>จำนวนคอลัมน์ของผัง<input id="cols" type="number" min="1" max="10" value="3"></label>
+      <label>จำนวนกระป๋อง<input id="cans" type="number" min="1" max="6" value="3"></label>
+      <label>จุดเริ่ม<select id="startMode"><option value="rand">สุ่ม</option><option value="fix">กำหนดเอง</option></select></label>
+      <label>จุดเริ่ม (ถ้ากำหนดเอง)<input id="startFix" type="number" min="1" value="1"></label>
+      <label>จุดสิ้นสุด<select id="endMode"><option value="start">กลับจุดเริ่ม</option><option value="rand">สุ่ม (ไม่ซ้ำจุดอื่น)</option></select></label>
+      <label>ลายแผ่นวางวัตถุ<select id="plate">
+        <option value="both">สุ่ม แต่มีครบทั้ง 2 ลาย</option>
+        <option value="rand">สุ่มอิสระทุกแผ่น</option>
+        <option value="stand">มีแท่นสูงทุกแผ่น</option>
+        <option value="flat">ไม่มีแท่นทุกแผ่น</option>
+      </select></label>
+      <label>จุดที่ไม่ใช้ (เช่น 7,9)<input id="skip" type="text" placeholder="เว้นว่าง = ใช้ทุกจุด"></label>
+      <label>เลขโจทย์ (ใส่เพื่อเรียกโจทย์เดิม)<input id="seedIn" type="number" placeholder="เว้นว่าง = สุ่มใหม่"></label>
+    </div>
+    <p id="err"></p>
+    <p class="rule">แผ่นวางวัตถุ 300×300 มม. มี 2 ลาย:
+      <b>มีแท่นสูง</b> แท่นกว้าง 150 สูง 150 ยาว 300 มม. ช่องวางกระป๋องวงกลม Ø60 มม. ลึก 10 มม. ศูนย์กลางห่างขอบล่าง 50 มม. ห่างขอบข้าง 90 มม.
+      · <b>ไม่มีแท่น</b> วางติดกับแผ่นลายสนาม · เลือกลายและวางในสนาม 3 แผ่น</p>
+  </div>
+  <div class="card" id="histbox" style="margin-top:20px">
+    <h2>โจทย์ที่สุ่มแล้ว</h2>
+    <ul id="hist"></ul>
+  </div>
+</aside>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const PLATE = { stand: "มีแท่นสูง", flat: "ไม่มีแท่น" };
+let cur = null, hist = [];
+try { hist = JSON.parse(localStorage.getItem("canHist") || "[]"); } catch (e) {}
+
+// Seeded random (mulberry32) so a problem number always gives the same problem.
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a;
+  t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function shuffle(arr, r) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+function settings() {
+  const n = Math.max(4, Math.min(40, +$("n").value || 9));
+  const skip = new Set(($("skip").value.match(/\d+/g) || []).map(Number));
+  return { n, cols: Math.max(1, +$("cols").value || 3), cans: Math.max(1, Math.min(6, +$("cans").value || 3)),
+    startMode: $("startMode").value, startFix: +$("startFix").value || 1, endMode: $("endMode").value,
+    plate: $("plate").value, skip };
+}
+
+function make(seed) {
+  const s = settings(), r = rng(seed);
+  let pts = []; for (let i = 1; i <= s.n; i++) if (!s.skip.has(i)) pts.push(i);
+  let start;
+  if (s.startMode === "fix") {
+    if (!pts.includes(s.startFix)) throw new Error(`จุดเริ่ม ${s.startFix} ไม่อยู่ในสนาม หรืออยู่ในจุดที่ไม่ใช้`);
+    start = s.startFix;
+  }
+  pts = shuffle(pts, r);
+  if (start === undefined) start = pts[0];
+  const free = pts.filter(p => p !== start);
+  const need = s.cans * 2 + (s.endMode === "rand" ? 1 : 0);
+  if (free.length < need) throw new Error(`จุดไม่พอ: ต้องใช้อย่างน้อย ${need + 1} จุด แต่มี ${free.length + 1} จุด`);
+  let kinds = Array.from({ length: s.cans }, () => s.plate === "stand" ? "stand" : s.plate === "flat" ? "flat" : (r() < .5 ? "stand" : "flat"));
+  if (s.plate === "both" && s.cans >= 2 && new Set(kinds).size < 2) kinds[Math.floor(r() * s.cans)] = kinds[0] === "stand" ? "flat" : "stand";
+  const cans = kinds.map((k, i) => ({ from: free[i], to: free[s.cans + i], kind: k }));
+  const end = s.endMode === "rand" ? free[s.cans * 2] : start;
+  return { seed, n: s.n, cols: s.cols, skip: [...s.skip], start, cans, end };
+}
+
+function text(p) {
+  return [`โจทย์ #${p.seed}`, `เริ่มที่ ${p.start}`,
+    ...p.cans.map((c, i) => `กระป๋อง ${i + 1}: ตั้งที่จุด ${c.from} (${PLATE[c.kind]}) ไปวาง ${c.to}`),
+    p.end === p.start ? `กลับ ${p.end}` : `จบที่ ${p.end}`].join("\n");
+}
+
+function show(p) {
+  cur = p;
+  const li = (cls, num, label, extra = "") => `<li><span>${label}</span><span class="n ${cls}">${num}</span>${extra}</li>`;
+  $("steps").innerHTML = li("s", p.start, "เริ่มที่")
+    + p.cans.map(c => `<li><span>กระป๋องตั้งที่จุด</span><span class="n c">${c.from}</span><span class="tag ${c.kind === "stand" ? "hi" : ""}">${PLATE[c.kind]}</span><span>ไปวาง</span><span class="n d">${c.to}</span></li>`).join("")
+    + li("e", p.end, p.end === p.start ? "กลับ" : "จบที่");
+  $("code").textContent = `เลขโจทย์ ${p.seed}`;
+  const from = new Map(p.cans.map((c, i) => [c.from, c])), to = new Map(p.cans.map((c, i) => [c.to, i + 1]));
+  $("map").style.gridTemplateColumns = `repeat(${p.cols},minmax(0,1fr))`;
+  let cells = "";
+  for (let i = 1; i <= p.n; i++) {
+    let cls = "pt", sub = "";
+    if (p.skip.includes(i)) cls += " x";
+    if (i === p.start) { cls += " on start"; sub = "เริ่ม"; }
+    if (from.has(i)) { cls += " on plate"; sub = PLATE[from.get(i).kind]; }
+    if (to.has(i)) { cls += " on dropz"; sub = `วางกระป๋อง ${to.get(i)}`; }
+    if (i === p.end && p.end !== p.start) { cls += " on"; sub = "จบ"; }
+    cells += `<div class="${cls}">${i}${from.has(i) ? '<span class="can"></span>' : ""}<small>${sub}</small></div>`;
+  }
+  $("map").innerHTML = cells;
+}
+
+function roll(seed) {
+  $("err").textContent = "";
+  try {
+    const p = make(seed ?? Math.floor(Math.random() * 90000) + 10000);
+    show(p);
+    hist = [p, ...hist.filter(h => h.seed !== p.seed)].slice(0, 15);
+    try { localStorage.setItem("canHist", JSON.stringify(hist)); } catch (e) {}
+    drawHist();
+  } catch (e) { $("err").textContent = e.message; }
+}
+
+function drawHist() {
+  $("hist").innerHTML = hist.map((h, i) => `<li data-i="${i}">#${h.seed} · เริ่ม ${h.start} · ${h.cans.map(c => `${c.from}→${c.to}`).join(", ")} · ${h.end === h.start ? "กลับ" : "จบ"} ${h.end}</li>`).join("")
+    || "<li>ยังไม่มี</li>";
+}
+
+$("roll").addEventListener("click", () => { const v = $("seedIn").value.trim(); roll(v ? +v : undefined); $("seedIn").value = ""; });
+$("copy").addEventListener("click", async () => {
+  if (!cur) return;
+  try { await navigator.clipboard.writeText(text(cur)); $("copy").textContent = "คัดลอกแล้ว ✓"; }
+  catch (e) { $("copy").textContent = "คัดลอกไม่ได้"; }
+  setTimeout(() => $("copy").textContent = "คัดลอกโจทย์", 1500);
+});
+$("hist").addEventListener("click", e => { const li = e.target.closest("li[data-i]"); if (li) show(hist[+li.dataset.i]); });
+document.querySelectorAll("#settings input,#settings select").forEach(el => {
+  if (el.id !== "seedIn") el.addEventListener("change", () => roll(cur ? cur.seed : undefined));
+});
+drawHist();
+roll();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
